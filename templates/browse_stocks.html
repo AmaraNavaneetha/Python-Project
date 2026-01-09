@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Stocks - Paper Trading</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f7f6; }
+        .container { max-width: 1200px; margin: auto; }
+        .header { background: #2c3e50; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .stocks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .stock-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .stock-symbol { font-size: 16px; font-weight: bold; color: #2c3e50; }
+        .stock-price { font-size: 18px; color: #27ae60; margin: 8px 0; font-weight: bold; }
+        .buy-btn { background: #27ae60; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        .back-btn { background: #3498db; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; }
+        .search-box { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px; }
+        .loading { text-align: center; color: #666; margin: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Global Stock Market</h1>
+            <p>Live prices from major exchanges worldwide - Click "Buy" to purchase stocks</p>
+            
+        </div>
+        
+        <input type="text" class="search-box" placeholder="Search stocks..." onkeyup="filterStocks()" id="searchInput">
+        
+        {% if stocks %}
+        <div class="stocks-grid" id="stocksGrid">
+            {% for stock in stocks %}
+            <div class="stock-card">
+                <div class="stock-symbol">{{ stock.symbol }}</div>
+                <div class="stock-price">${{ "%.2f"|format(stock.price) }}</div>
+                <form action="/buy" method="POST" style="display: inline;">
+                    <input type="hidden" name="symbol" value="{{ stock.symbol }}">
+                    <input type="number" name="quantity" placeholder="Qty" min="1" required style="width: 60px; padding: 5px; margin-right: 5px;">
+                    <button type="submit" class="buy-btn">Buy</button>
+                </form>
+                <a href="/stock/{{ stock.symbol }}" style="margin-left: 10px; color: #3498db; font-size: 12px;">History</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="loading">Loading stock prices... Please wait or refresh the page.</div>
+        {% endif %}
+        
+        <br>
+        <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    </div>
+    
+    <script>
+        function filterStocks() {
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const cards = document.querySelectorAll('.stock-card');
+            cards.forEach(card => {
+                const symbol = card.querySelector('.stock-symbol').textContent;
+                card.style.display = symbol.includes(input) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

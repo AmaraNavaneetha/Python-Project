@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h2>Your Portfolio</h2>
+    <p><strong>Available Cash:</strong> ${{ "%.2f"|format(current_user.balance) }}</p>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>Stock Symbol</th>
+                <th>Total Shares</th>
+                <th>Action</th>
+                <th>History</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for holding in holdings %}
+            <tr>
+                <td><strong>{{ holding.symbol }}</strong></td>
+                <td>{{ holding.total_qty }}</td>
+                <td>
+                    <form action="/sell" method="POST" style="display:inline;">
+                        <input type="hidden" name="symbol" value="{{ holding.symbol }}">
+                        <input type="number" name="quantity" placeholder="Qty" max="{{ holding.total_qty }}" min="1" required>
+                        <button type="submit" style="background-color: #ff4d4d; color: white;">Sell Shares</button>
+                    </form>
+                </td>
+                <td>
+                    <a href="/stock/{{ holding.symbol }}" style="color: #3498db; text-decoration: none;">📈 View History</a>
+                    </td>
+            </tr>
+            {% endfor %}
+            {% if not holdings %}
+            <tr>
+                <td colspan="3">You don't own any stocks yet.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/dashboard">← Back to Dashboard</a>
+</body>
+</html>

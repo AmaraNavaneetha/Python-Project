@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Paper Trading</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: #2c3e50; color: white; height: 100vh; padding: 20px; }
+        .main-content { flex: 1; padding: 40px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .balance { font-size: 24px; color: #27ae60; font-weight: bold; }
+        input, button { padding: 10px; margin: 5px 0; border-radius: 4px; border: 1px solid #ddd; }
+        button { background: #3498db; color: white; border: none; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #2980b9; }
+        .nav-link { color: white; text-decoration: none; display: block; padding: 10px 0; border-bottom: 1px solid #34495e; }
+
+        /* --- New Ticker Styles --- */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background-color: #2c3e50;
+            color: #f1c40f;
+            padding: 12px 0;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation: ticker-animation 35s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 40px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .ticker-link {
+            color: #f1c40f;
+            text-decoration: none;
+            border-bottom: 1px dashed #f1c40f;
+        }
+
+        .ticker-link:hover {
+            color: #fff;
+            border-bottom: 1px solid #fff;
+        }
+
+        @keyframes ticker-animation {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        /* -------------------------- */
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>PaperTrade</h2>
+        <p>Welcome, {{ current_user.username }}</p>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/portfolio" class="nav-link">My Portfolio</a>
+        <a href="/history" class="nav-link">Transaction History</a>
+        <a href="/stock-search" class="nav-link">📈 Stock History</a> 
+        <a href="/logout" class="nav-link" style="color: #e74c3c;">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="ticker-wrap">
+            <div class="ticker">
+                {% for item in ticker_data %}
+                    <span class="ticker-item">
+                        <a href="/stock/{{ item.symbol }}" class="ticker-link">{{ item.symbol }}</a>: 
+                        ₹{{ "%.2f"|format(item.price) }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Virtual Wallet Balance</h3>
+            <div class="balance">₹{{ "%.2f"|format(balance) }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Quick Trade (Buy Stocks)</h3>
+            <p style="font-size: 0.9em; color: #666;">Enter a Ticker Symbol (e.g., AAPL, TSLA, MSFT)</p>
+                        <p style="margin-top: 15px;">
+                <a href="/browse-stocks" style="color: #3498db; text-decoration: none; font-weight: bold;">
+                    📊 Browse All Available Stocks & Prices
+                </a>
+            </p>
+
+            <form action="/buy" method="POST">
+                <input type="text" name="symbol" placeholder="Stock Symbol (e.g. AAPL)" required style="text-transform: uppercase;">
+                <input type="number" name="quantity" placeholder="Quantity" min="1" required>
+                <button type="submit">Execute Buy Order</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Check Live Price</h3>
+            <form action="/quote" method="POST">
+                <input type="text" name="symbol" placeholder="Enter Symbol (e.g. NVDA)" required>
+                <button type="submit" style="background-color: #f39c12;">Check Price</button>
+            </form>
+            {% if quote_message %}
+                <p><strong>{{ quote_message }}</strong></p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>View Stock History</h3>
+            <p style="font-size: 0.9em; color: #666;">See 30-day price history for any stock</p>
+            <form action="/stock-search" method="POST">
+            <input type="text" name="symbol" placeholder="Enter Symbol (e.g. AAPL)" required style="text-transform: uppercase;">
+            <button type="submit" style="background-color: #9b59b6;">View History</button>
+            </form>
+            </div>
+    </div>
+</body>
+</html>
